@@ -9,7 +9,6 @@ import { mockParlour } from '@/lib/mock-data';
 import {
   formatCurrency,
   GAME_MODES,
-  getFrameRate,
   getGameModeConfig,
 } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -28,7 +27,7 @@ const STEPS = ['Table', 'Mode', 'Players', 'Frames'];
 function NewSessionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { tables, startSession } = useSessionStore();
+  const { tables, startSession, getFrameRate } = useSessionStore();
   const { players } = usePlayerStore();
 
   const preselectedTable = searchParams.get('table');
@@ -176,12 +175,8 @@ function NewSessionContent() {
                         : 'text-green-light'
                     )}
                   >
-                    {table.type === 'steel' ? 'Steel' : 'Normal'} —{' '}
-                    {formatCurrency(
-                      table.type === 'steel'
-                        ? mockParlour.frameRateSteel
-                        : mockParlour.frameRateNormal
-                    )}
+                    {table.type.charAt(0).toUpperCase() + table.type.slice(1)} —{' '}
+                    {formatCurrency(getFrameRate(table.type, 'single'))}
                     /fr
                   </span>
                 </button>

@@ -227,14 +227,14 @@ function TablesSection() {
 }
 
 function RatesSection() {
-  const [rates, setRates] = useState([
-    { id: 'nr', label: 'Normal Table — Standard', value: mockParlour.frameRateNormal },
-    { id: 'sr', label: 'Steel Table — Standard', value: mockParlour.frameRateSteel },
-    { id: 'rn', label: 'Normal Table — Rummy', value: mockParlour.frameRateRummyNormal },
-    { id: 'rs', label: 'Steel Table — Rummy', value: mockParlour.frameRateRummySteel },
-  ]);
+  const { tables, rates, updateRate } = useSessionStore();
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const uniqueTypes = Array.from(new Set([
+    ...tables.map(t => t.type),
+    ...Object.keys(rates)
+  ])).filter(Boolean) as string[];
 
   const handleSave = () => {
     setSaving(true);
@@ -244,35 +244,58 @@ function RatesSection() {
     }, 600);
   };
 
-  const updateRate = (id: string, newVal: number) => {
-    setRates(rates.map(r => r.id === id ? { ...r, value: newVal } : r));
-  };
-
   return (
-    <div className="space-y-3">
-      {rates.map((rate) => (
-        <div
-          key={rate.id}
-          className="flex items-center justify-between rounded-xl bg-card border border-gold-cushion/10 p-3 shadow-sm"
-        >
-          <span className="text-sm text-ivory-ball/90">{rate.label}</span>
-          <div className="flex items-center gap-2">
-             {isEditing ? (
-                <input 
-                  type="number"
-                  value={rate.value}
-                  onChange={(e) => updateRate(rate.id, parseInt(e.target.value) || 0)}
-                  className="w-16 bg-muted/50 text-gold-cushion font-bold text-right rounded-md px-2 py-1 outline-none heading"
-                />
-             ) : (
-                <span className="text-sm font-bold text-gold-cushion heading">
-                  {formatCurrency(rate.value)}
-                </span>
-             )}
-            <span className="text-[10px] text-muted-foreground">/frame</span>
+    <div className="space-y-4">
+      {uniqueTypes.map((type) => {
+        const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+        const typeRates = rates[type] || { standard: 60, rummy: 100 };
+        
+        return (
+          <div key={type} className="space-y-2">
+            <h4 className="text-[10px] uppercase font-bold text-muted-foreground/80 tracking-widest px-1">{typeLabel} Category</h4>
+            
+            {/* Standard */}
+            <div className="flex items-center justify-between rounded-xl bg-card border border-gold-cushion/10 p-3 shadow-sm">
+              <span className="text-sm text-ivory-ball/90">Standard Frame</span>
+              <div className="flex items-center gap-2">
+                {isEditing ? (
+                  <input 
+                    type="number"
+                    value={typeRates.standard}
+                    onChange={(e) => updateRate(type, 'standard', parseInt(e.target.value) || 0)}
+                    className="w-16 bg-muted/50 text-gold-cushion font-bold text-right rounded-md px-2 py-1 outline-none heading"
+                  />
+                ) : (
+                  <span className="text-sm font-bold text-gold-cushion heading">
+                    {formatCurrency(typeRates.standard)}
+                  </span>
+                )}
+                <span className="text-[10px] text-muted-foreground">/frame</span>
+              </div>
+            </div>
+
+            {/* Rummy */}
+            <div className="flex items-center justify-between rounded-xl bg-card border border-gold-cushion/10 p-3 shadow-sm">
+              <span className="text-sm text-ivory-ball/90">Rummy Extra</span>
+              <div className="flex items-center gap-2">
+                {isEditing ? (
+                  <input 
+                    type="number"
+                    value={typeRates.rummy}
+                    onChange={(e) => updateRate(type, 'rummy', parseInt(e.target.value) || 0)}
+                    className="w-16 bg-muted/50 text-gold-cushion font-bold text-right rounded-md px-2 py-1 outline-none heading"
+                  />
+                ) : (
+                  <span className="text-sm font-bold text-gold-cushion heading">
+                    {formatCurrency(typeRates.rummy)}
+                  </span>
+                )}
+                <span className="text-[10px] text-muted-foreground">/frame</span>
+              </div>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
       
       {!isEditing ? (
          <button onClick={() => setIsEditing(true)} className="w-full mt-2 rounded-xl border border-gold-cushion/30 py-2.5 text-sm font-medium text-gold-cushion/80 hover:bg-gold-cushion/5 active:scale-[0.98] transition-all flex items-center justify-center gap-2">

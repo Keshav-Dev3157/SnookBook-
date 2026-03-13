@@ -8,7 +8,6 @@ import {
   formatCurrency,
   getElapsedTime,
   getGameModeConfig,
-  getFrameRate,
 } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { PaymentMode, Session } from '@/lib/types';
@@ -36,7 +35,7 @@ export default function ActiveSessionPage() {
   const params = useParams();
   const router = useRouter();
   const sessionId = params.id as string;
-  const { activeSessions, closeSession: storeClose, reopenSession } = useSessionStore();
+  const { activeSessions, closeSession: storeClose, reopenSession, getFrameRate } = useSessionStore();
 
   // Find the session from the store — this is the real source of truth
   const session = activeSessions.find((s) => s.id === sessionId);

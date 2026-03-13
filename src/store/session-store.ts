@@ -2,17 +2,19 @@
 
 import { create } from 'zustand';
 import type { Session, Table, GameMode, Player, PaymentMode, TableType } from '@/lib/types';
-import { mockSessions, mockTables, mockClosedSessions } from '@/lib/mock-data';
-import { getFrameRate } from '@/lib/constants';
+import { mockSessions, mockTables, mockClosedSessions, mockParlour } from '@/lib/mock-data';
 
 interface SessionState {
   tables: Table[];
   activeSessions: Session[];
   closedSessions: Session[];
+  rates: Record<string, { standard: number, rummy: number }>;
 
   // Actions
   setTables: (tables: Table[]) => void;
   setActiveSessions: (sessions: Session[]) => void;
+  updateRate: (tableType: string, mode: 'standard' | 'rummy', val: number) => void;
+  getFrameRate: (tableType: string, gameMode: GameMode) => number;
 
   // Start a new session — creates a Session in activeSessions and marks table in-session
   startSession: (params: {
@@ -43,13 +45,34 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
   tables: mockTables,
   activeSessions: mockSessions,
   closedSessions: [...mockClosedSessions],
+  rates: {
+    normal: { standard: mockParlour.frameRateNormal, rummy: mockParlour.frameRateRummyNormal },
+    steel: { standard: mockParlour.frameRateSteel, rummy: mockParlour.frameRateRummySteel },
+    mini: { standard: 40, rummy: 60 } // Default for any new 'mini' table
+  },
 
   setTables: (tables) => set({ tables }),
   setActiveSessions: (sessions) => set({ activeSessions: sessions }),
+  
+  updateRate: (tableType, mode, val) => set((state) => ({
+    rates: {
+      ...state.rates,
+      [tableType]: {
+        ...(state.rates[tableType] || { standard: 60, rummy: 100 }),
+        [mode]: val
+      }
+    }
+  })),
+
+  getFrameRate: (tableType, gameMode) => {
+    const isRummy = gameMode === 'rummy';
+    const rateConfig = get().rates[tableType] || { standard: 60, rummy: 100 };
+    return isRummy ? rateConfig.rummy : rateConfig.standard;
+  },
 
   startSession: ({ tableId, tableNumber, tableType, gameMode, totalFrames, players }) => {
     const sessionId = `s-${Date.now()}`;
-    const rate = getFrameRate(tableType, gameMode);
+    const rate = get().getFrameRate(tableType, gameMode);
     const totalAmount = totalFrames * rate;
     const playerCount = players.length;
 
