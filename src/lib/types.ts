@@ -1,6 +1,6 @@
 // ===== SnookBook Type Definitions =====
 
-export type TableType = 'normal' | 'steel';
+export type TableType = 'normal' | 'steel' | 'mini';
 export type GameMode = 'single' | 'double' | 'rummy' | 'shuffle';
 export type PaymentMode = 'cash' | 'upi' | 'udhar';
 export type UserRole = 'owner' | 'manager' | 'staff';

@@ -126,7 +126,8 @@ function TablesSection() {
       id: `t${newNumber}`,
       number: newNumber,
       type: newTableType,
-      status: 'available'
+      status: 'available',
+      parlourId: 'parlour-1'
     };
     setTables([...tables, newTable]);
     setAddingTable(false);
@@ -301,8 +302,9 @@ function StaffSection() {
       id: `staff-${Date.now()}`,
       name: newStaff.name,
       role: newStaff.role as 'owner' | 'manager' | 'staff',
-      pin: newStaff.pin || '1234',
-      phone: ''
+      pinHash: newStaff.pin || '1234',
+      phone: '',
+      parlourId: 'parlour-1'
     }]);
     setIsAdding(false);
     setNewStaff({ name: '', role: 'staff', pin: '' });

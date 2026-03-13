@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/layout/page-header';
 import { useSessionStore } from '@/store/session-store';
@@ -25,7 +25,7 @@ import {
 
 const STEPS = ['Table', 'Mode', 'Players', 'Frames'];
 
-export default function NewSessionPage() {
+function NewSessionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { tables, startSession } = useSessionStore();
@@ -435,5 +435,17 @@ export default function NewSessionPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function NewSessionPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen items-center justify-center bg-background">
+        <p className="text-muted-foreground animate-pulse">Loading setup...</p>
+      </div>
+    }>
+      <NewSessionContent />
+    </Suspense>
   );
 }
