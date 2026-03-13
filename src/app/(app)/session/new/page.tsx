@@ -264,11 +264,15 @@ function NewSessionContent() {
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/50"
                   />
                   <input
+                    type="text"
                     value={playerSearch}
                     onChange={(e) => setPlayerSearch(e.target.value)}
                     placeholder="Search or add player..."
                     className="w-full rounded-xl border border-gold-cushion/15 bg-card py-2.5 pl-9 pr-3 text-sm text-ivory-ball placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-gold-cushion/40"
                     autoFocus
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck="false"
                   />
                 </div>
 
@@ -295,8 +299,9 @@ function NewSessionContent() {
                         </span>
                       </button>
                     ))}
-                    {searchResults.length === 0 && (
+                    {!searchResults.some(p => p.name.toLowerCase() === playerSearch.trim().toLowerCase()) && (
                       <button
+                        type="button"
                         onClick={() => {
                           const newP: Player = {
                             id: `p-new-${Date.now()}`,
